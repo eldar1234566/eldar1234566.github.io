@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ru" data-osm="n7672750385">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>агафредо — Кофейня в городе Казань</title>
+<meta name="description" content="агафредо: кофейня, улица Чернышевского, Казань. Телефон +7 843 2920074.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Yeseva+One&family=PT+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#D8C3A1;--ink:#2A1B13;--accent:#2A1B13;--soft:#E6D6BD;--pop:#A3352B;--fh:'Yeseva One',Georgia,serif;--fb:'PT Sans',system-ui,sans-serif}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--fb)}
+a{color:inherit}
+a:focus-visible,button:focus-visible{outline:3px solid var(--pop);outline-offset:3px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+header.top{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:22px 0}
+.brand{font:400 20px/1.2 var(--fh);text-decoration:none}
+.top a.call{font-weight:600;text-decoration:none;white-space:nowrap}
+.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:56px;align-items:center;padding:40px 0 88px}
+.hero h1{font:400 clamp(44px,7.4vw,96px)/1 var(--fh);letter-spacing:-0.01em;margin:0 0 22px;overflow-wrap:anywhere}
+.hero .kind{margin:0 0 6px;font-size:18px;opacity:.8}
+.hero .lead{max-width:34em;margin:0 0 32px;font-size:19px}
+.actions{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-block;padding:15px 26px;border-radius:999px;font-weight:600;text-decoration:none;border:2px solid var(--accent)}
+.btn.primary{background:var(--accent);color:var(--bg)}
+.btn.ghost{color:var(--accent)}
+.art{aspect-ratio:4/5;display:grid;place-items:center;position:relative}
+section.block{padding:72px 0;border-top:1px solid color-mix(in srgb,var(--ink) 14%,transparent)}
+.block h2{font:400 clamp(30px,4vw,44px)/1.1 var(--fh);margin:0 0 28px}
+.services{list-style:none;margin:0;padding:0;columns:2 280px;column-gap:56px}
+.services li{break-inside:avoid;padding:14px 0;border-bottom:1px solid color-mix(in srgb,var(--ink) 14%,transparent);font-size:19px}
+.note{margin:22px 0 0;opacity:.75}
+.visit{display:grid;grid-template-columns:1fr 1.2fr;gap:48px;align-items:start}
+.hours{border-collapse:collapse;width:100%;max-width:460px}
+.hours th,.hours td{text-align:left;padding:10px 0;border-bottom:1px solid color-mix(in srgb,var(--ink) 12%,transparent);font-weight:400}
+.hours td{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;padding-left:16px}
+.hours tr.today th,.hours tr.today td{font-weight:700}
+.contacts{list-style:none;padding:0;margin:28px 0 0;display:grid;gap:8px;font-size:19px}
+.contacts a{text-decoration-thickness:1px;text-underline-offset:3px}
+.social{list-style:none;padding:0;margin:18px 0 0;display:flex;flex-wrap:wrap;gap:8px 20px}
+.map{width:100%;aspect-ratio:4/3;border:0;border-radius:18px;background:var(--soft)}
+footer{padding:40px 0 56px;font-size:15px;opacity:.7}
+
+/* мотивы */
+.stripes{width:100%;height:100%;border-radius:200px 200px 16px 16px;background:repeating-linear-gradient(135deg,var(--accent) 0 26px,var(--pop) 26px 30px,var(--bg) 30px 52px,var(--pop) 52px 56px);display:grid;place-items:center}
+.stripes-initial{width:46%;aspect-ratio:1;border-radius:50%;background:var(--bg);display:grid;place-items:center;font:400 clamp(60px,9vw,120px)/1 var(--fh);color:var(--accent)}
+.arch{width:100%;height:100%;border-radius:999px 999px 18px 18px;background:var(--soft);display:grid;place-items:end center;overflow:hidden}
+.arch-initial{font:400 clamp(180px,26vw,340px)/.8 var(--fh);color:var(--accent);transform:translateY(8%)}
+.stamp{width:92%;color:var(--pop);transform:rotate(-9deg)}
+.stamp text{fill:currentColor;font-family:var(--fh)}
+.board{width:100%;height:100%;background:var(--ink);color:#fff;border-radius:6px;padding:36px 30px;display:flex;flex-direction:column;justify-content:center;border-bottom:14px solid var(--pop)}
+.board-title{font:700 28px/1.1 var(--fh);color:var(--pop);margin:0 0 18px}
+.board ul{list-style:none;padding:0;margin:0}
+.board li{font-size:20px;padding:10px 0;border-bottom:1px dashed rgba(255,255,255,.25)}
+.hazard{position:relative;width:100%;height:100%;background:var(--ink);color:#fff;border-radius:6px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:0 28px 32px}
+.hazard-band{position:absolute;top:0;left:0;right:0;height:64px;background:repeating-linear-gradient(-45deg,var(--pop) 0 28px,var(--ink) 28px 56px);border-radius:6px 6px 0 0}
+.hazard-phone{font:400 clamp(28px,3.6vw,44px)/1.1 var(--fh);color:var(--pop);text-decoration:none;display:block;margin-bottom:10px}
+.hazard p{margin:0;opacity:.8}
+.petals{width:94%}
+.petals ellipse{fill:var(--soft);stroke:var(--accent);stroke-width:2}
+.petal-core{fill:var(--pop)}
+.bubbles{width:100%}
+.bubbles circle{fill:var(--soft);stroke:var(--accent);stroke-width:2}
+.marks{width:100%;height:100%;position:relative;display:grid;place-items:center;border:1px solid var(--ink)}
+.reg{position:absolute;width:34px;height:34px;border:2px solid var(--ink);border-radius:50%}
+.reg::before,.reg::after{content:"";position:absolute;background:var(--ink)}
+.reg::before{left:50%;top:-10px;bottom:-10px;width:2px;transform:translateX(-50%)}
+.reg::after{top:50%;left:-10px;right:-10px;height:2px;transform:translateY(-50%)}
+.tl{top:18px;left:18px}.tr{top:18px;right:18px}.bl{bottom:18px;left:18px}.br{bottom:18px;right:18px}
+.cmyk{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);display:flex;gap:6px}
+.cmyk i{width:22px;height:22px;display:block}
+.marks-initial{font:700 clamp(140px,20vw,260px)/1 var(--fh);color:var(--pop);mix-blend-mode:multiply}
+.grid{width:100%;height:100%;background-color:var(--soft);background-image:linear-gradient(var(--bg) 1px,transparent 1px),linear-gradient(90deg,var(--bg) 1px,transparent 1px);background-size:24px 24px;border-radius:4px;display:grid;place-items:center;position:relative}
+.grid svg{position:absolute;inset:8%;width:84%;height:84%}
+.grid svg *{fill:none;stroke:var(--accent);stroke-width:1.5;stroke-dasharray:6 5}
+.grid-initial{font:600 clamp(80px,11vw,140px)/1 var(--fh);color:var(--accent);position:relative}
+.cross{width:70%;aspect-ratio:1;position:relative}
+.cross span{position:absolute;background:var(--accent);border-radius:28px}
+.cross span:first-child{left:33%;right:33%;top:0;bottom:0}
+.cross span:last-child{top:33%;bottom:33%;left:0;right:0;background:color-mix(in srgb,var(--accent) 80%,var(--bg))}
+.outline{font:700 clamp(260px,36vw,460px)/.8 var(--fh);color:transparent;-webkit-text-stroke:3px var(--accent);text-transform:uppercase}
+
+@media (max-width:820px){
+  .hero{grid-template-columns:1fr;gap:36px;padding:16px 0 64px}
+  .art{aspect-ratio:auto;height:360px;max-width:420px;width:100%;margin:0 auto}
+  .outline{font-size:300px}
+  .visit{grid-template-columns:1fr}
+  section.block{padding:56px 0}
+}
+@media (prefers-reduced-motion:no-preference){
+  .art{animation:rise .7s cubic-bezier(.2,.7,.2,1) both .1s}
+  @keyframes rise{from{transform:translateY(22px) scale(.98)}to{transform:none}}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="#">агафредо</a>
+    <a class="call" href="tel:+78432920074">+7 843 2920074</a>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div>
+        <p class="kind">Кофейня в городе Казань</p>
+        <h1>агафредо</h1>
+        <p class="lead">Свежий кофе, чай и выпечка. Заходите посидеть или возьмите с собой.</p>
+        <div class="actions">
+          <a class="btn primary" href="tel:+78432920074">Позвонить</a>
+          <a class="btn ghost" href="#visit">Адрес и часы работы</a>
+        </div>
+      </div>
+      <div class="art"><svg class="stamp" viewBox="0 0 300 300" role="img" aria-label="агафредо">
+        <defs><path id="ring" d="M150,150 m-112,0 a112,112 0 1,1 224,0 a112,112 0 1,1 -224,0"/></defs>
+        <circle cx="150" cy="150" r="140" fill="none" stroke="currentColor" stroke-width="3"/>
+        <circle cx="150" cy="150" r="90" fill="none" stroke="currentColor" stroke-width="1.5"/>
+        <text font-size="19"><textPath href="#ring" textLength="700" lengthAdjust="spacing">агафредо • Казань • агафредо • Казань • агафредо • Казань • </textPath></text>
+        <text x="150" y="172" text-anchor="middle" font-size="76" class="stamp-initial">А</text>
+      </svg></div>
+    </section>
+
+    <section class="block">
+      <h2>Что мы делаем</h2>
+      <ul class="services"><li>Эспрессо и американо</li><li>Капучино и латте</li><li>Раф и авторские напитки</li><li>Чай</li><li>Десерты и выпечка</li><li>Кофе с собой</li></ul>
+      <p class="note">Цены и наличие уточняйте по телефону +7 843 2920074.</p>
+    </section>
+
+    <section class="block" id="visit">
+      <div class="visit">
+        <div>
+          <h2>Как нас найти</h2>
+          <table class="hours"><tr class="today"><th scope="row">Понедельник — четверг</th><td>08:30–23:00</td></tr><tr><th scope="row">Пятница — суббота</th><td>08:30–24:00</td></tr><tr><th scope="row">Воскресенье</th><td>09:00–23:00</td></tr></table>
+          <ul class="contacts">
+            <li>улица Чернышевского, Казань</li>
+            <li><a href="tel:+78432920074">+7 843 2920074</a></li><li><a href="tel:+79872903074">+7 987 2903074</a></li>
+            <li><a href="mailto:caffe-mokko@mail.ru">caffe-mokko@mail.ru</a></li>
+            <li><a href="https://yandex.ru/maps/?rtext=~55.7922805,49.1098165&amp;rtt=auto" target="_blank" rel="noopener">Построить маршрут</a></li>
+          </ul>
+          <ul class="social"><li><a href="https://vk.com/agafredo" target="_blank" rel="noopener">ВКонтакте</a></li><li><a href="https://instagram.com/agafredo_caffee" target="_blank" rel="noopener">Instagram</a></li></ul>
+        </div>
+        <iframe class="map" src="https://yandex.ru/map-widget/v1/?ll=49.1098165,55.7922805&amp;z=17&amp;pt=49.1098165,55.7922805,pm2rdm" title="Карта: агафредо" loading="lazy"></iframe>
+      </div>
+    </section>
+  </main>
+
+  <footer>агафредо, улица Чернышевского, Казань</footer>
+</div>
+</body>
+</html>
