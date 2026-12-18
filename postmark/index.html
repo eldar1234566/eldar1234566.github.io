@@ -140,7 +140,7 @@ footer{padding:28px 0 48px;color:var(--muted);font-size:13px}
 
 <script>
 const $=s=>document.querySelector(s);
-const DKIM_SELECTORS=['google','selector1','selector2','default','mail','dkim','k1','k2','s1','s2','mailru','smtp','mxvault','zmail','sig1','fm1','mandrill','mailjet','sendgrid','scph0123','resend','pm'];
+const DKIM_SELECTORS=['google','selector1','selector2','default','mail','dkim','k1','k2','s1','s2','mailru','smtp','mxvault','zmail','sig1','fm1','mandrill','mailjet','sendgrid','scph0123','resend','pm','20230601','20221208','20210112','20161025','20150623','krs','dk','key1','key2','protonmail','protonmail2','everlytickey1','cm','mte1','hs1','hs2'];
 const PROVIDERS=[
   {re:/google\.com|googlemail\.com/i,name:'Google Workspace',spf:'include:_spf.google.com',dkim:'Admin console → Apps → Google Workspace → Gmail → Authenticate email → Generate new record, add the TXT record at google._domainkey, then press Start authentication.'},
   {re:/outlook\.com|protection\.outlook/i,name:'Microsoft 365',spf:'include:spf.protection.outlook.com',dkim:'Microsoft Defender portal → Email authentication settings → DKIM → select the domain, add the two CNAME records (selector1 and selector2) it shows, then turn signing on.'},
@@ -266,7 +266,7 @@ async function check(domain){
   out.checks.dmarc=dm;
 
   // score
-  const mxS=mx.length?15:5, dkS=found.length?25:0;
+  const mxS=mx.length?15:5, dkS=found.length?25:10;
   out.score=Math.max(0,Math.min(100,mxS+Math.max(0,spfScore)+dkS+Math.max(0,dmScore)));
 
   // fixes
