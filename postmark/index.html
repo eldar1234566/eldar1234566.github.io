@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Postmark — will your email reach the inbox?</title>
+<meta name="description" content="Free check of a domain's MX, SPF, DKIM and DMARC records, with a score and ready-to-paste fixes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#EEF2F6; --card:#FFFFFF; --ink:#14213D; --muted:#5B6782; --line:#D5DCE6;
+  --pass:#1E7A4C; --warn:#A86412; --fail:#C8102E;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.55 Archivo,system-ui,sans-serif;font-stretch:100%}
+a{color:inherit}
+.wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+header{padding:56px 0 28px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-stretch:115%;font-size:15px;letter-spacing:.02em}
+.brand svg{width:26px;height:26px}
+h1{font-size:clamp(40px,7vw,84px);line-height:.95;font-weight:900;font-stretch:72%;margin:28px 0 14px;max-width:12ch}
+.lede{font-size:19px;color:var(--muted);max-width:56ch;margin:0}
+form{margin:34px 0 0;display:flex;gap:0;max-width:640px;border:2px solid var(--ink);background:var(--card)}
+form input{flex:1;min-width:0;border:0;background:transparent;font:500 20px 'IBM Plex Mono',monospace;padding:16px 18px;color:var(--ink)}
+form input:focus{outline:none}
+form:focus-within{box-shadow:0 0 0 4px rgba(20,33,61,.15)}
+form button{border:0;background:var(--ink);color:#fff;font:800 17px Archivo,sans-serif;font-stretch:110%;padding:0 26px;cursor:pointer}
+form button:disabled{opacity:.6;cursor:progress}
+form button:focus-visible,.btn:focus-visible,summary:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+.hint{font-size:14px;color:var(--muted);margin-top:10px}
+.hint button{background:none;border:0;padding:0;font:inherit;color:var(--ink);text-decoration:underline;cursor:pointer}
+.err{color:var(--fail);font-weight:600;margin-top:12px}
+
+#result{display:none;padding:28px 0 64px}
+#result.on{display:block}
+.top{display:grid;grid-template-columns:300px 1fr;gap:36px;align-items:start}
+.stampbox{background:var(--card);border:1px solid var(--line);padding:24px;display:flex;flex-direction:column;align-items:center;gap:10px;position:sticky;top:20px}
+.stampbox .dom{font:500 15px 'IBM Plex Mono',monospace;color:var(--muted);word-break:break-all;text-align:center}
+.stamp{width:230px;height:230px}
+.stamp text{font-family:Archivo,sans-serif}
+.stampbox .note{font-size:14px;color:var(--muted);text-align:center}
+@media (prefers-reduced-motion:no-preference){
+  .stamp.hit{animation:stamp .5s cubic-bezier(.2,1.6,.4,1) both}
+  @keyframes stamp{0%{transform:scale(1.6) rotate(-14deg);opacity:0}60%{opacity:1}100%{transform:scale(1) rotate(-8deg);opacity:1}}
+}
+.stamp.hit{transform:rotate(-8deg)}
+.share{font-size:14px}
+.btn{border:1.5px solid var(--ink);background:var(--card);color:var(--ink);font:700 14px Archivo,sans-serif;padding:7px 12px;cursor:pointer}
+.btn:hover{background:var(--ink);color:#fff}
+
+h2{font-size:30px;font-weight:900;font-stretch:80%;margin:0 0 14px;line-height:1}
+.checks{display:flex;flex-direction:column;gap:0;background:var(--card);border:1px solid var(--line)}
+.row{border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row summary{list-style:none;display:grid;grid-template-columns:28px 92px 1fr auto;gap:12px;align-items:center;padding:16px 18px;cursor:pointer}
+.row summary::-webkit-details-marker{display:none}
+.mark{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:900;font-size:14px}
+.pass .mark{background:var(--pass)} .warn .mark{background:var(--warn)} .fail .mark{background:var(--fail)}
+.row .name{font-weight:800;font-stretch:110%}
+.row .sum{color:var(--muted)}
+.row .chev{color:var(--muted);transition:transform .2s}
+.row[open] .chev{transform:rotate(90deg)}
+.row .body{padding:0 18px 18px 58px}
+.row .body p{margin:0 0 8px}
+.row ul{margin:0 0 8px;padding-left:18px}
+pre{font:400 13.5px/1.5 'IBM Plex Mono',monospace;background:#F4F6F9;border:1px solid var(--line);padding:10px 12px;margin:6px 0 8px;white-space:pre-wrap;word-break:break-all}
+.issue{display:flex;gap:8px;margin:4px 0}
+.issue b{flex:none}
+.issue.fail b{color:var(--fail)} .issue.warn b{color:var(--warn)} .issue.pass b{color:var(--pass)}
+
+.fixkit{margin-top:40px}
+.fix{background:var(--card);border:1px solid var(--line);padding:18px;margin-bottom:12px}
+.fix h3{margin:0 0 4px;font-size:18px;font-weight:800;font-stretch:110%}
+.fix .where{font-size:14px;color:var(--muted);margin:0 0 6px}
+.fix .recline{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:start}
+.fix .recline span{font:500 13px 'IBM Plex Mono',monospace;color:var(--muted);padding-top:9px}
+.fix pre{margin:0}
+.none{color:var(--muted)}
+
+.cta{margin-top:44px;border:2px solid var(--ink);background:var(--card);padding:26px;display:flex;justify-content:space-between;gap:20px;align-items:center;flex-wrap:wrap}
+.cta p{margin:0;max-width:52ch}
+.cta strong{font-size:22px;font-weight:900;font-stretch:85%;display:block;margin-bottom:4px}
+.cta a{background:var(--ink);color:#fff;text-decoration:none;font-weight:800;padding:12px 18px}
+footer{padding:28px 0 48px;color:var(--muted);font-size:13px}
+.loading .dots::after{content:'…'}
+@media (max-width:760px){
+  header{padding-top:32px}
+  .top{grid-template-columns:1fr}
+  .stampbox{position:static}
+  .row summary{grid-template-columns:28px 1fr auto;row-gap:2px}
+  .row .mark{grid-row:1/3;align-self:start}
+  .row .chev{grid-column:3;grid-row:1}
+  .row .sum{grid-column:2/4;grid-row:2}
+  .row .body{padding-left:18px}
+  form button{padding:0 16px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="none" stroke="#14213D" stroke-width="2.5" stroke-dasharray="4 3"/><path d="M9 12h14v9H9z M9 12l7 5 7-5" fill="none" stroke="#14213D" stroke-width="2"/></svg>POSTMARK</div>
+  <h1>Will your email reach the inbox?</h1>
+  <p class="lede">Enter a domain. In a few seconds you'll see whether Gmail and Outlook can trust its mail: MX, SPF, DKIM and DMARC, a score, and the exact records to fix what's broken.</p>
+  <form id="f" autocomplete="off">
+    <label for="d" class="sr" style="position:absolute;left:-9999px">Domain</label>
+    <input id="d" name="d" placeholder="yourcompany.com" spellcheck="false" autocapitalize="off" required>
+    <button id="go" type="submit">Check</button>
+  </form>
+  <div class="hint">Try <button type="button" data-try="github.com">github.com</button> or <button type="button" data-try="yandex.ru">yandex.ru</button>. Nothing is stored: the check runs in your browser over public DNS.</div>
+  <div class="err" id="err" role="alert"></div>
+</header>
+
+<section id="result" aria-live="polite">
+  <div class="top">
+    <aside class="stampbox">
+      <div class="dom" id="rdom"></div>
+      <svg class="stamp" id="stamp" viewBox="0 0 240 240" role="img" aria-labelledby="stampt"><title id="stampt"></title></svg>
+      <div class="note" id="rnote"></div>
+      <div class="share"><button class="btn" id="copylink" type="button">Copy link to this report</button></div>
+    </aside>
+    <div>
+      <h2>What we found</h2>
+      <div class="checks" id="checks"></div>
+      <div class="fixkit">
+        <h2>Fix kit</h2>
+        <div id="fixes"></div>
+      </div>
+      <div class="cta">
+        <p><strong>Want it fixed for you?</strong>I set up SPF, DKIM and DMARC for Google Workspace, Microsoft 365, Yandex 360 and any sending service, test it and send a before/after report. Usually done in one day.</p>
+        <a href="https://t.me/Phantom_1ancer" target="_blank" rel="noopener">Message me on Telegram</a>
+      </div>
+    </div>
+  </div>
+</section>
+<footer>Postmark checks public DNS records only. Passing all four checks doesn't guarantee the inbox: content and recipient complaints matter too.</footer>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const DKIM_SELECTORS=['google','selector1','selector2','default','mail','dkim','k1','k2','s1','s2','mailru','smtp','mxvault','zmail','sig1','fm1','mandrill','mailjet','sendgrid','scph0123','resend','pm'];
+const PROVIDERS=[
+  {re:/google\.com|googlemail\.com/i,name:'Google Workspace',spf:'include:_spf.google.com',dkim:'Admin console → Apps → Google Workspace → Gmail → Authenticate email → Generate new record, add the TXT record at google._domainkey, then press Start authentication.'},
+  {re:/outlook\.com|protection\.outlook/i,name:'Microsoft 365',spf:'include:spf.protection.outlook.com',dkim:'Microsoft Defender portal → Email authentication settings → DKIM → select the domain, add the two CNAME records (selector1 and selector2) it shows, then turn signing on.'},
+  {re:/yandex/i,name:'Yandex 360',spf:'include:_spf.yandex.net',dkim:'Yandex 360 admin → Domains → your domain → DKIM signature: copy the TXT record for mail._domainkey into DNS.'},
+  {re:/mail\.ru/i,name:'Mail.ru for Business',spf:'include:_spf.mail.ru',dkim:'biz.mail.ru → Domains → your domain → DKIM: add the TXT record for mailru._domainkey.'},
+  {re:/zoho/i,name:'Zoho Mail',spf:'include:zohomail.com',dkim:'Zoho Mail admin → Domains → Email configuration → DKIM: add a selector and copy its TXT record.'},
+];
+
+async function dns(name,type){
+  const urls=[`https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(name)}&type=${type}`,`https://dns.google/resolve?name=${encodeURIComponent(name)}&type=${type}`];
+  for(const u of urls){
+    try{
+      const r=await fetch(u,{headers:{accept:'application/dns-json'}});
+      if(!r.ok)continue;
+      const j=await r.json();
+      return {status:j.Status,answers:(j.Answer||[])};
+    }catch(e){}
+  }
+  throw new Error('DNS lookup failed. Check your connection and try again.');
+}
+const txtOf=a=>{const parts=a.data.match(/"((?:[^"\\]|\\.)*)"/g);return parts?parts.map(p=>p.slice(1,-1)).join(''):a.data};
+async function txt(name){const r=await dns(name,'TXT');return {status:r.status,records:r.answers.filter(a=>a.type===16).map(txtOf)}}
+
+async function spfLookups(record,depth=0,seen=new Set()){
+  // counts DNS-querying mechanisms per RFC 7208 (limit 10)
+  let n=0;const terms=record.split(/\s+/).slice(1);
+  for(const t of terms){
+    const m=t.replace(/^[+\-~?]/,'').toLowerCase();
+    if(/^(a|mx|ptr)(:|\/|$)/.test(m)||m.startsWith('exists:'))n++;
+    else if(m.startsWith('include:')||m.startsWith('redirect=')){
+      n++;const target=m.split(/[:=]/)[1];
+      if(depth<6&&target&&!seen.has(target)){seen.add(target);
+        try{const r=await txt(target);const s=r.records.find(x=>/^v=spf1/i.test(x));if(s)n+=await spfLookups(s,depth+1,seen)}catch(e){}}
+    }
+  }
+  return n;
+}
+
+function cleanDomain(v){
+  v=v.trim().toLowerCase().replace(/^[a-z]+:\/\//,'').replace(/^.*@/,'').split(/[\/?#:]/)[0].replace(/\.$/,'');
+  if(v.startsWith('www.'))v=v.slice(4);
+  return /^(?=.{3,253}$)([a-z0-9¡-￿-]{1,63}\.)+[a-z¡-￿]{2,63}$/i.test(v)?v:null;
+}
+
+async function check(domain){
+  const out={domain,checks:{},fixes:[],provider:null};
+  const [mxR,spfR,dmR,dkimRs]=await Promise.all([
+    dns(domain,'MX'),txt(domain),txt('_dmarc.'+domain),
+    Promise.all(DKIM_SELECTORS.map(s=>txt(`${s}._domainkey.${domain}`).then(r=>({s,r})).catch(()=>({s,r:{records:[]}}))))
+  ]);
+  if(mxR.status===3&&spfR.status===3) throw new Error(`“${domain}” doesn't exist in DNS. Check the spelling.`);
+
+  // MX
+  const mx=mxR.answers.filter(a=>a.type===15).map(a=>{const [p,h]=a.data.split(/\s+/);return {p:+p,h:h.replace(/\.$/,'')}}).sort((a,b)=>a.p-b.p);
+  out.provider=PROVIDERS.find(p=>mx.some(m=>p.re.test(m.h)))||null;
+  out.checks.mx=mx.length
+    ? {level:'pass',sum:out.provider?`${out.provider.name}`:`${mx.length} mail server${mx.length>1?'s':''}`,
+       issues:[['pass',`Mail for this domain goes to ${mx.map(m=>m.h).join(', ')}.`]],raw:mx.map(m=>`${m.p} ${m.h}`).join('\n')}
+    : {level:'warn',sum:'No mail servers',issues:[['warn','No MX records: this domain can\'t receive email. Fine if it only sends, but replies and bounces will be lost.']],raw:''};
+
+  // SPF
+  const spfs=spfR.records.filter(r=>/^v=spf1(\s|$)/i.test(r));
+  const spf={issues:[],raw:spfs.join('\n')};
+  let spfScore=0;
+  if(!spfs.length){spf.level='fail';spf.sum='Missing';spf.issues.push(['fail','No SPF record. Receivers can\'t tell which servers may send as this domain.'])}
+  else if(spfs.length>1){spf.level='fail';spf.sum=`${spfs.length} records`;spf.issues.push(['fail','More than one SPF record. That is a permanent error: receivers treat SPF as broken. Merge them into one.']);spfScore=8}
+  else{
+    const r=spfs[0];spfScore=20;
+    const all=(r.match(/\s([+\-~?]?)all\b/i)||[])[1];
+    const redirect=/\sredirect=/i.test(r);
+    if(all==='+'||(all===''&&/\sall\b/i.test(r))){spf.issues.push(['fail','“+all” lets anyone on the internet send as this domain.']);spfScore-=15}
+    else if(all==='-'){spf.issues.push(['pass','Ends with “-all”: unknown servers are rejected.']);spfScore+=5}
+    else if(all==='~'){spf.issues.push(['pass','Ends with “~all”: unknown servers are marked as suspicious.']);spfScore+=5}
+    else if(all==='?'){spf.issues.push(['warn','“?all” is neutral: it doesn\'t protect the domain.'])}
+    else if(redirect){spf.issues.push(['pass','Uses redirect= to another SPF policy.']);spfScore+=5}
+    else{spf.issues.push(['warn','No “all” at the end, so unknown servers aren\'t flagged.'])}
+    const tree=new Set();
+    const n=await spfLookups(r,0,tree);
+    spf.lookups=n;spf.tree=tree;
+    if(n>10){spf.issues.push(['fail',`${n} DNS lookups. The limit is 10; above it SPF fails for everyone.`]);spfScore-=10}
+    else if(n>=8){spf.issues.push(['warn',`${n} of 10 DNS lookups used. One more service could break SPF.`])}
+    else spf.issues.push(['pass',`${n} of 10 DNS lookups used.`]);
+    if(out.provider&&![...tree].some(t=>out.provider.re.test(t))&&!out.provider.re.test(r)){spf.issues.push(['warn',`Your mail is hosted at ${out.provider.name}, but SPF doesn't include ${out.provider.spf}.`]);spfScore-=5}
+    spf.level=spf.issues.some(i=>i[0]==='fail')?'fail':spf.issues.some(i=>i[0]==='warn')?'warn':'pass';
+    spf.sum=spf.level==='pass'?'Valid':spf.level==='warn'?'Works, with gaps':'Broken';
+  }
+  out.checks.spf=spf;
+
+  // DKIM
+  const found=dkimRs.filter(x=>x.r.records.some(t=>/(^|;)\s*p=/i.test(t)||/v=DKIM1/i.test(t)));
+  const dk={issues:[],raw:found.map(x=>`${x.s}._domainkey: ${x.r.records.join('').slice(0,140)}${x.r.records.join('').length>140?'…':''}`).join('\n')};
+  if(found.length){
+    const revoked=found.filter(x=>x.r.records.every(t=>/(^|;)\s*p=\s*(;|$)/i.test(t)));
+    dk.level=revoked.length===found.length?'warn':'pass';
+    dk.sum=`Selector${found.length>1?'s':''}: ${found.map(x=>x.s).join(', ')}`;
+    dk.issues.push(['pass',`Found DKIM key${found.length>1?'s':''} for ${found.map(x=>'“'+x.s+'”').join(', ')}.`]);
+    if(revoked.length)dk.issues.push(['warn',`Empty key (revoked) for ${revoked.map(x=>x.s).join(', ')}.`]);
+  }else{
+    dk.level='warn';dk.sum='Not found';
+    dk.issues.push(['warn',`No DKIM key under ${DKIM_SELECTORS.length} common selectors. DKIM may still exist under a custom name: check an email header for “s=” in DKIM-Signature.`]);
+  }
+  out.checks.dkim=dk;
+
+  // DMARC
+  const dms=dmR.records.filter(r=>/^v=DMARC1/i.test(r));
+  const dm={issues:[],raw:dms.join('\n')};let dmScore=0;
+  if(!dms.length){dm.level='fail';dm.sum='Missing';dm.issues.push(['fail','No DMARC record. Gmail and Yahoo require it for bulk senders since 2024, and without it anyone can spoof this domain.'])}
+  else if(dms.length>1){dm.level='fail';dm.sum='Duplicate';dm.issues.push(['fail','More than one DMARC record: receivers ignore DMARC entirely.']);dmScore=5}
+  else{
+    const tags=Object.fromEntries(dms[0].split(';').map(s=>s.trim().split('=')).filter(x=>x[0]).map(([k,...v])=>[k.toLowerCase(),v.join('=').trim()]));
+    dm.tags=tags;dmScore=15;
+    const p=(tags.p||'').toLowerCase();
+    if(p==='reject'){dm.issues.push(['pass','p=reject: spoofed mail is rejected.']);dmScore+=10}
+    else if(p==='quarantine'){dm.issues.push(['pass','p=quarantine: spoofed mail goes to spam.']);dmScore+=10}
+    else if(p==='none'){dm.issues.push(['warn','p=none only monitors. Fine to start, but spoofed mail still gets delivered.']);dmScore+=3}
+    else{dm.issues.push(['fail','No valid p= policy.']);dmScore-=10}
+    if(tags.pct&&+tags.pct<100)dm.issues.push(['warn',`pct=${tags.pct}: the policy applies to only ${tags.pct}% of mail.`]);
+    if(tags.rua){dm.issues.push(['pass','Aggregate reports are sent to '+tags.rua.replace(/mailto:/g,'')+'.']);dmScore+=5}
+    else dm.issues.push(['warn','No rua= address, so you get no reports about who sends as your domain.']);
+    dm.level=dm.issues.some(i=>i[0]==='fail')?'fail':dm.issues.some(i=>i[0]==='warn')?'warn':'pass';
+    dm.sum=p?`p=${p}`:'Invalid';
+  }
+  out.checks.dmarc=dm;
+
+  // score
+  const mxS=mx.length?15:5, dkS=found.length?25:0;
+  out.score=Math.max(0,Math.min(100,mxS+Math.max(0,spfScore)+dkS+Math.max(0,dmScore)));
+
+  // fixes
+  const allBad=spfs.length===1&&!/\s[~-]all\b/i.test(spfs[0])&&!/\sredirect=/i.test(spfs[0]);
+  const provMissing=spfs.length===1&&out.provider&&!out.provider.re.test(spfs[0])&&![...(spf.tree||[])].some(t=>out.provider.re.test(t));
+  if(spf.lookups>=8&&spfs.length===1){
+    out.fixes.push({title:spf.lookups>10?'Cut SPF lookups below 10':'Free up SPF lookups',where:'Remove include: entries for services you no longer use. For the ones you keep, replace an include with the ip4: ranges it resolves to only if that provider publishes fixed IPs (ask before doing this: ranges change). Each include and each a / mx costs a lookup; ip4 and ip6 cost none.',host:null,rec:null});
+  }
+  if(!spfs.length||spfs.length>1||allBad||provMissing){
+    const inc=new Set();
+    spfs.forEach(r=>r.split(/\s+/).forEach(t=>{if(/^[+]?(include:|a\b|mx\b|ip4:|ip6:)/i.test(t))inc.add(t.replace(/^\+/,''))}));
+    if(out.provider)inc.add(out.provider.spf);
+    if(!inc.size)inc.add('mx');
+    out.fixes.push({title:spfs.length>1?'Replace all SPF records with this one':spfs.length?'Use this SPF record':'Add an SPF record',where:`TXT record on ${domain} (host “@”). Add any other service that sends as you, e.g. include:sendgrid.net.`,host:'@',rec:`v=spf1 ${[...inc].join(' ')} ~all`});
+  }
+  if(!found.length){
+    out.fixes.push({title:'Turn on DKIM signing',where:out.provider?out.provider.dkim:'DKIM keys are generated by your mail provider, not written by hand. Open its admin panel, find DKIM, and copy the record it gives you into DNS.',host:null,rec:null});
+  }
+  if(!dms.length||dm.level!=='pass'){
+    const rua=dm.tags?.rua||`mailto:dmarc@${domain}`;
+    const cur=(dm.tags?.p||'').toLowerCase();
+    let p,title,where;
+    if(!dms.length||!['none','quarantine','reject'].includes(cur)){p='none';title=dms.length?'Replace your DMARC record':'Add a DMARC record';where=`TXT record on _dmarc.${domain}. Start with p=none, read the reports for 2–4 weeks, then raise it to quarantine.`}
+    else if(cur==='none'){p='quarantine';title='Tighten your DMARC policy';where='Once reports show only your own services sending (usually 2–4 weeks on p=none), move to quarantine:'}
+    else{p=cur;title=dm.tags?.rua?'Apply the policy to all mail':'Add a report address';where=`Keep p=${cur}. ${dm.tags?.rua?'Remove pct so the policy covers 100% of mail.':'Add rua= so you see who sends mail as your domain. Create the mailbox first, or use a free DMARC report service.'}`}
+    const keep=Object.entries(dm.tags||{}).filter(([k])=>!['v','p','rua','pct','adkim','aspf'].includes(k)).map(([k,v])=>`; ${k}=${v}`).join('');
+    out.fixes.push({title,where,host:'_dmarc',rec:`v=DMARC1; p=${p}; rua=${rua}; adkim=${dm.tags?.adkim||'r'}; aspf=${dm.tags?.aspf||'r'}${keep}`});
+  }
+  return out;
+}
+
+function stampSVG(score){
+  const v=score>=85?{c:'var(--pass)',t:'DELIVERED',s:'INBOX READY'}:score>=60?{c:'var(--warn)',t:'POSTAGE DUE',s:'NEEDS WORK'}:{c:'var(--fail)',t:'RETURNED',s:'TO SENDER'};
+  const id='arc'+Math.random().toString(36).slice(2,7);
+  return {html:`<title id="stampt">Score ${score} of 100: ${v.t}</title>
+  <defs><path id="${id}t" d="M 32 120 A 88 88 0 0 1 208 120"/><path id="${id}b" d="M 36 128 A 84 84 0 0 0 204 128"/></defs>
+  <g fill="none" stroke="${v.c}" stroke-width="5"><circle cx="120" cy="120" r="108"/><circle cx="120" cy="120" r="72" stroke-width="2.5"/></g>
+  <text fill="${v.c}" font-size="22" font-weight="900" letter-spacing="3" font-stretch="110%"><textPath href="#${id}t" startOffset="50%" text-anchor="middle">${v.t}</textPath></text>
+  <text fill="${v.c}" font-size="15" font-weight="700" letter-spacing="4"><textPath href="#${id}b" startOffset="50%" text-anchor="middle">${v.s}</textPath></text>
+  <text x="120" y="134" fill="${v.c}" font-size="62" font-weight="900" text-anchor="middle" font-stretch="75%">${score}</text>
+  <text x="120" y="160" fill="${v.c}" font-size="13" font-weight="700" text-anchor="middle" letter-spacing="2">OF 100</text>`,v};
+}
+
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ICON={pass:'✓',warn:'!',fail:'✕'};
+const NAMES={mx:'MX',spf:'SPF',dkim:'DKIM',dmarc:'DMARC'};
+const WHAT={mx:'Where the domain receives mail.',spf:'Which servers may send mail as this domain.',dkim:'A cryptographic signature proving the mail wasn\'t forged or changed.',dmarc:'What receivers should do with mail that fails SPF and DKIM, and where to send reports.'};
+
+function render(r){
+  $('#rdom').textContent=r.domain;
+  const st=stampSVG(r.score);const svg=$('#stamp');svg.innerHTML=st.html;
+  svg.classList.remove('hit');void svg.getBoundingClientRect();svg.classList.add('hit');
+  const bad=Object.values(r.checks).filter(c=>c.level!=='pass').length;
+  $('#rnote').textContent=bad?`${bad} of 4 checks need attention.`:'All four checks pass.';
+  $('#checks').innerHTML=Object.entries(r.checks).map(([k,c])=>`
+    <details class="row ${c.level}" ${c.level!=='pass'?'open':''}>
+      <summary><span class="mark" aria-hidden="true">${ICON[c.level]}</span><span class="name">${NAMES[k]}</span><span class="sum">${esc(c.sum)}</span><span class="chev" aria-hidden="true">›</span></summary>
+      <div class="body"><p>${WHAT[k]}</p>
+        ${c.issues.map(([l,t])=>`<div class="issue ${l}"><b>${ICON[l]}</b><span>${esc(t)}</span></div>`).join('')}
+        ${c.raw?`<pre>${esc(c.raw)}</pre>`:''}
+      </div>
+    </details>`).join('');
+  $('#fixes').innerHTML=r.fixes.length?r.fixes.map((f,i)=>`
+    <div class="fix"><h3>${esc(f.title)}</h3><p class="where">${esc(f.where)}</p>
+    ${f.rec?`<div class="recline"><span>${esc(f.host)}</span><pre id="rec${i}">${esc(f.rec)}</pre><button class="btn" type="button" data-copy="rec${i}">Copy</button></div>`:''}</div>`).join('')
+    :'<p class="none">Nothing to fix in DNS. If mail still lands in spam, the cause is likely content, sending volume or recipient complaints.</p>';
+  $('#result').classList.add('on');
+}
+
+async function run(raw){
+  const d=cleanDomain(raw);$('#err').textContent='';
+  if(!d){$('#err').textContent='That doesn\'t look like a domain. Try something like yourcompany.com.';return}
+  $('#d').value=d;const b=$('#go');b.disabled=true;b.textContent='Checking…';
+  try{
+    const r=await check(d);render(r);
+    history.replaceState(null,'','?d='+encodeURIComponent(d));
+    $('#result').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+  }catch(e){$('#err').textContent=e.message}
+  finally{b.disabled=false;b.textContent='Check'}
+}
+
+$('#f').addEventListener('submit',e=>{e.preventDefault();run($('#d').value)});
+document.querySelectorAll('[data-try]').forEach(b=>b.addEventListener('click',()=>run(b.dataset.try)));
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('[data-copy]');if(t){await navigator.clipboard.writeText(document.getElementById(t.dataset.copy).textContent);t.textContent='Copied';setTimeout(()=>t.textContent='Copy',1500)}
+  if(e.target.id==='copylink'){await navigator.clipboard.writeText(location.href);e.target.textContent='Link copied';setTimeout(()=>e.target.textContent='Copy link to this report',1500)}
+});
+const q=new URLSearchParams(location.search).get('d');if(q)run(q);
+</script>
+</body>
+</html>
